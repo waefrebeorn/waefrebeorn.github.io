@@ -3,131 +3,223 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>~ WuBu ~ Nested Sphere AI Arch — Classroom Visualizer</title>
+<title>~ WuBu ~ Nesting Math Lab</title>
 <style>
-  body { margin:0; background:#000; color:#fff; font-family:"Comic Sans MS", "Segoe UI", Tahoma, Arial, sans-serif; overflow:hidden; }
-  #stage { position:fixed; inset:0; }
-  #labels {
-    position:fixed; left:16px; bottom:16px; font-size:14px; line-height:1.5;
-    background:rgba(0,0,0,0.6); padding:10px 14px; border:1px solid #ff00ff; border-radius:10px;
-    max-width:320px;
-  }
-  #labels h3 { margin:0 0 6px; color:#ff00ff; font-size:16px; }
-  #labels p { margin:2px 0; font-size:15px; }
-  .lvl0 { color:#00ffff; } .lvl1 { color:#ffff00; } .lvl2 { color:#ff00ff; } .lvl3 { color:#00ff88; }
-  #title { position:fixed; top:16px; left:50%; transform:translateX(-50%); font-size:22px; color:#ff00ff; text-shadow:0 0 10px #ff00ff; }
-  @media (max-width:480px){ #labels{ left:8px; bottom:8px; max-width:80vw; font-size:13px; } #labels p{ font-size:13px; } #title{ font-size:16px; } }
+  body { margin:0; background:#000; color:#fff; font-family:"Comic Sans MS","Segoe UI",Tahoma,Arial,sans-serif; overflow:hidden; }
+  #ui { position:fixed; left:10px; top:10px; z-index:10; background:rgba(0,0,0,0.75); border:1px solid #ff00ff; border-radius:10px; padding:10px; max-width:340px; max-height:85vh; overflow:auto; }
+  #ui h1 { font-size:18px; color:#ff00ff; margin:0 0 6px; }
+  .tab { display:inline-block; margin:2px; padding:4px 8px; border:1px solid #00ffff; color:#00ffff; border-radius:8px; cursor:pointer; font-size:12px; }
+  .tab.on { background:#00ffff; color:#000; font-weight:bold; }
+  .panel { display:none; font-size:12px; line-height:1.4; }
+  .panel.on { display:block; }
+  .readout { color:#ffff00; font-size:11px; }
+  .cite { color:#00ff88; font-size:10px; }
+  canvas { position:fixed; inset:0; }
 </style>
 </head>
 <body>
-<div id="title">~ WuBu ~ Nested Sphere AI Arch</div>
 <canvas id="stage"></canvas>
-<div id="labels">
-  <h3>The Nested Paradigm</h3>
-  <p class="lvl0">Level 0: Euclidean — flat, fast, local</p>
-  <p class="lvl1">↓ SO(4) rotation (wubu_so4)</p>
-  <p class="lvl1">Level 1: Hyperbolic — hierarchical, tree-like</p>
-  <p class="lvl2">↓ Mobius scalar 1/φ (wubu_nested_ball)</p>
-  <p class="lvl2">Level 2: Nested hyperbolic — deeper hierarchy</p>
-  <p class="lvl3">↓ SO(4) rotation</p>
-  <p class="lvl3">Level 3: Deeper nesting…</p>
+<div id="ui">
+  <h1>~ WuBu ~ Nesting Math Lab</h1>
+  <div>
+    <span class="tab on" data-t="ball">The Ball</span>
+    <span class="tab" data-t="nest">Nesting</span>
+    <span class="tab" data-t="gate">SO(4) Gate</span>
+    <span class="tab" data-t="route">Routing</span>
+    <span class="tab" data-t="key">The Key</span>
+  </div>
+  <div id="p-ball" class="panel on">
+    <p>Poincaré ball playground. Drag the two points <b>x</b> and <b>y</b>. Watch <b>x⊕y</b> (gyrovector sum) follow them. Readout = hyperbolic distance d_c(x,y), ported from <span class="cite">src/math/wubu_hyperbolic.c:316 (wubu_hyperbolic_distance)</span>.</p>
+    <p class="readout" id="ro-ball"></p>
+    <p class="cite">d_c(x,y) = (2/√c)·atanh(√c·||(−x)⊕y||) — Möbius add ported from wubu_hyperbolic.c:249</p>
+  </div>
+  <div id="p-nest" class="panel">
+    <p>Golden-ratio nesting. Slider = level L. The point is scaled by <b>φ^L ⊗ x</b> exactly as <span class="cite">src/math/wubu_nested_ball.c (wubu_nested_scale)</span>: r=φ^L, Möbius scalar tanh(r·atanh(√c·‖x‖))/(√c·‖x‖)·x, clipped to the ball at 0.99.</p>
+    <input id="level" type="range" min="-6" max="6" step="1" value="0">
+    <span id="levelVal">L=0</span>
+    <p class="readout" id="ro-nest"></p>
+    <p class="cite">Level radius r_L = r_0·φ^(−L); nesting x_{L+1} = (1/φ) ⊗ x_L — MANIFOLD_AGI_DESIGN.md pillar 3</p>
+  </div>
+  <div id="p-gate" class="panel">
+    <p>SO(4) nesting gate. Drag the 4D point via sliders (x,y,z,w); the gate itself spins with auto-rotating unit quaternions qL (left) and qR (right). Rotation is <b>x' = qL ⊗ x ⊗ qR̄</b> ported from <span class="cite">src/math/wubu_so4.c (wubu_so4_rotate)</span> — two quaternions, left and right.</p>
+    <label>x <input id="gx" type="range" min="-1" max="1" step="0.05" value="0.5"></label>
+    <label>y <input id="gy" type="range" min="-1" max="1" step="0.05" value="0.2"></label>
+    <label>z <input id="gz" type="range" min="-1" max="1" step="0.05" value="0.1"></label>
+    <label>w <input id="gw" type="range" min="-1" max="1" step="0.05" value="0.4"></label>
+    <p class="readout" id="ro-gate"></p>
+    <p class="cite">SO(4) rotation preserves hyperbolic distance — Lean pillar 5 target, MANIFOLD_AGI_DESIGN.md §4</p>
+  </div>
+  <div id="p-route" class="panel">
+    <p>Manifold MoE routing (pillar 2). Experts = prototypes p_k (drag the K points). Query = Q (drag). Score_k = −d_H(Q,p_k), softmax, top-2 + shared expert light up.</p>
+    <p class="readout" id="ro-route"></p>
+    <p class="cite">routing ported from wubu_hyperbolic_distance; design MANIFOLD_AGI_DESIGN.md §2</p>
+  </div>
+  <div id="p-key" class="panel">
+    <p><b>Plato's key</b>: all AI keys into one hyper-compressed non-Euclidean sphere.</p>
+    <p>A tree of depth d needs ~2^d nodes in flat space. In the Poincaré ball the same tree nests at level radii r_L = r_0·φ^(−L): each level down the hierarchy costs a constant 1/φ of radius, not exponential nodes. Gyrovector nesting x_{L+1} = (1/φ)⊗x_L (wubu_nested_ball.c) compresses level L+1 into the ball of level L; SO(4) gates (wubu_so4.c, x'=qL⊗x⊗qR̄) rotate between levels while preserving hyperbolic distance, so the stack composes without distortion. Routing (score=−d_H, softmax top-2+shared) and gated attention (g=sigmoid, attn=softmax(−d_H(q,k)), out=g·Σw v⊕(1−g)x) run entirely on the ball. That is the compression: hierarchy depth becomes radius ratio φ^L, all ops non-Euclidean, all inside one sphere.</p>
+    <p class="cite">pillars 1–5: MANIFOLD_AGI_DESIGN.md; code wubu_hyperbolic.c, wubu_nested_ball.c, wubu_so4.c, wubu_mobius_scalar.c</p>
+  </div>
 </div>
 <script>
-const canvas = document.getElementById('stage');
-const ctx = canvas.getContext('2d');
-let W, H; function resize(){ W=canvas.width=innerWidth; H=canvas.height=innerHeight; }
-resize(); addEventListener('resize', resize);
-const PHI = 1.6180339887;
-let rot = {x:0.3, y:0.5, z:0.2, w:0.4}, drag=null, mx=0, my=0;
-canvas.addEventListener('mousedown', e=>{drag={x:e.clientX,y:e.clientY};});
-addEventListener('mouseup', ()=>drag=null);
-addEventListener('mousemove', e=>{ if(drag){ rot.y+=(e.clientX-drag.x)*0.005; rot.x+=(e.clientY-drag.y)*0.005; drag={x:e.clientX,y:e.clientY}; }});
-// project 4D->3D via SO(4) rotation then perspective
-function so4(p, a, b, c, d){
-  // p = [x,y,z,w]
-  let [x,y,z,w]=p;
-  let ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b),cc=Math.cos(c),sc=Math.sin(c),cd=Math.cos(d),sd=Math.sin(d);
-  // rotate xy
-  let x1=ca*x-sa*y, y1=sa*x+ca*y;
-  // rotate zw
-  let z1=cc*z-sc*w, w1=sc*z+cc*w;
-  // rotate xz plane
-  let x2=cb*x1-sb*z1, z2=sb*x1+cb*z1;
-  // rotate yw plane
-  let y2=cd*y1-sd*w1, w2=sd*y1+cd*w1;
-  return [x2,y2,z2,w2];
+'use strict';
+const canvas=document.getElementById('stage'), ctx=canvas.getContext('2d');
+let W,H; function resize(){ W=canvas.width=innerWidth*dpr(); H=canvas.height=innerHeight*dpr(); } 
+function dpr(){return window.devicePixelRatio||1;}
+resize(); addEventListener('resize',resize);
+canvas.style.width=innerWidth+'px'; canvas.style.height=innerHeight+'px';
+
+// ============ faithful ports of wubumath C11 (src/math/*.c) ============
+function norm_sq(v){let s=0;for(const x of v)s+=x*x;return s;}
+function dot(a,b){let s=0;for(let i=0;i<a.length;i++)s+=a[i]*b[i];return s;}
+const EPS=1e-7;
+function clipToBall(v,c){ // wubu_poincare_clip semantics: radius 1/sqrt(c) with margin
+  const r2=norm_sq(v); const max=(1/(c+EPS))*(1-EPS)*(1-EPS);
+  if(r2>max){const s=Math.sqrt(max/r2); for(let i=0;i<v.length;i++)v[i]*=s;}
+  return v;
 }
-function project4([x,y,z,w], d=3){
-  // perspective from 4D
-  const dist=4;
-  const scale = dist/(dist-w);
-  return [x*scale, y*scale, z*scale];
+function mobiusAdd(x,y,c){ // wubu_mobius_add src/math/wubu_hyperbolic.c:249
+  const N=Math.min(x.length,y.length);
+  let xs=norm_sq(x),ys=norm_sq(y),xyd=dot(x,y);
+  const radius_sq=(1/(c+EPS))*(1-EPS)*(1-EPS);
+  if(xs>radius_sq)xs=radius_sq; if(ys>radius_sq)ys=radius_sq;
+  const denom=1+2*c*xyd+c*c*xs*ys;
+  const num_x=1+2*c*xyd+c*ys;
+  const num_y=1-c*xs;
+  const out=[];
+  for(let i=0;i<N;i++) out.push((num_x*x[i]+num_y*y[i])/denom);
+  return clipToBall(out,c);
 }
-const LEVELS=[
-  {name:"Level 0 Euclidean", r:1.0, color:"#00ffff", spin:[0.01,0.007,0.005,0.003], hyper:0},
-  {name:"Level 1 Hyperbolic", r:1.0/PHI, color:"#ffff00", spin:[0.015,0.011,0.008,0.006], hyper:0.35},
-  {name:"Level 2 Nested Hyperbolic", r:1.0/(PHI*PHI), color:"#ff00ff", spin:[0.02,0.014,0.01,0.008], hyper:0.6},
-  {name:"Level 3 Deeper Nesting", r:1.0/(PHI*PHI*PHI), color:"#00ff88", spin:[0.025,0.018,0.013,0.01], hyper:0.8},
-];
-let t=0;
+function hyperbolicDistance(x,y,c){ // wubu_hyperbolic_distance src/math/wubu_hyperbolic.c:316
+  if(c<=0){let s=0;for(let i=0;i<Math.min(x.length,y.length);i++)s+=(x[i]-y[i])**2;return Math.sqrt(s);}
+  const neg=x.map(v=>-v);
+  const m=mobiusAdd(neg,y,c);
+  const mn=Math.sqrt(norm_sq(m));
+  const sc=Math.sqrt(c+EPS);
+  let arg=sc*mn; if(arg>1-EPS*4)arg=1-EPS*4;
+  return (2/sc)*Math.atanh(arg);
+}
+function mobiusScalar(r,x,c){ // wubu_mobius_scalar src/math/wubu_mobius_scalar.c
+  const nx=Math.sqrt(norm_sq(x));
+  if(nx<1e-12) return x.map(()=>0);
+  const factor=Math.tanh(r*Math.atanh(Math.sqrt(c)*nx))/(Math.sqrt(c)*nx);
+  const out=x.map(v=>(factor/Math.sqrt(c))*v);
+  const r2=Math.sqrt(norm_sq(out));
+  if(r2>=0.99){const s=0.99/r2; for(let i=0;i<out.length;i++)out[i]*=s;}
+  return out;
+}
+function nestedScale(x,level){ // wubu_nested_scale src/math/wubu_nested_ball.c
+  const phi=(1+Math.sqrt(5))/2;
+  const r=Math.pow(phi,level);
+  return mobiusScalar(r,x,1.0);
+}
+function qmul(a,b){ // wubu_so4.c qmul
+  return [
+    a[0]*b[0]-a[1]*b[1]-a[2]*b[2]-a[3]*b[3],
+    a[0]*b[1]+a[1]*b[0]+a[2]*b[3]-a[3]*b[2],
+    a[0]*b[2]-a[1]*b[3]+a[2]*b[0]+a[3]*b[1],
+    a[0]*b[3]+a[1]*b[2]-a[2]*b[1]+a[3]*b[0]];
+}
+function qconj(q){return [q[0],-q[1],-q[2],-q[3]];}
+function so4Rotate(qL,qR,x){ // wubu_so4_rotate src/math/wubu_so4.c : x' = qL ⊗ x ⊗ qR̄
+  const qx=[0,x[0],x[1],x[2]];
+  const tmp=qmul(qL,qx);
+  const qc=qconj(qR);
+  const res=qmul(tmp,qc);
+  return [res[1],res[2],res[3],res[0]];
+}
+function unit(q){const n=Math.sqrt(norm_sq(q))||1; return q.map(v=>v/n);}
+// ============ UI ============
+const tabs=[...document.querySelectorAll('.tab')];
+tabs.forEach(t=>t.addEventListener('click',()=>{
+  tabs.forEach(x=>x.classList.toggle('on',x===t));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+t.dataset.t));
+}));
+const CX=()=>W/2, CY=()=>H*0.52, R=Math.min(W,H)*0.38;
+function toBall(cx,cy){const dx=(cx-CX())/R,dy=(cy-CY())/R;const n=Math.hypot(dx,dy);return n>0.95?[0.95*dx/n,0.95*dy/n]:[dx,dy];}
+function toScreen(p){return [CX()+p[0]*R, CY()+p[1]*R];}
+let drag=null;
+canvas.addEventListener('mousedown',e=>{const b=canvas.getBoundingClientRect();const sx=(e.clientX-b.left)*dpr(),sy=(e.clientY-b.top)*dpr();drag=hitTest(sx,sy);});
+addEventListener('mouseup',()=>drag=null);
+addEventListener('mousemove',e=>{if(!drag)return;const b=canvas.getBoundingClientRect();const sx=(e.clientX-b.left)*dpr(),sy=(e.clientY-b.top)*dpr();const p=toBall(sx,sy);drag.set(p);});
+canvas.addEventListener('touchstart',e=>{e.preventDefault();const t=e.touches[0];const b=canvas.getBoundingClientRect();drag=hitTest((t.clientX-b.left)*dpr(),(t.clientY-b.top)*dpr());},{passive:false});
+addEventListener('touchend',()=>drag=null);
+addEventListener('touchmove',e=>{if(!drag||!e.touches[0])return;e.preventDefault();const t=e.touches[0];const b=canvas.getBoundingClientRect();drag.set(toBall((t.clientX-b.left)*dpr(),(t.clientY-b.top)*dpr()));},{passive:false});
+// state per tab
+const ballPt={x:[0.3,-0.2],y:[-0.4,0.35]};
+const nestPt=[0.5,0.1];
+const gatePt=[0.5,0.2,0.1,0.4];
+const experts=[[-0.5,-0.2],[0.5,-0.3],[0.1,0.6],[-0.2,0.5]];
+const query=[0.2,0.1];
+let activeTab='ball';
+tabs.forEach(t=>t.addEventListener('click',()=>{activeTab=t.dataset.t;}));
+function hitTest(sx,sy){
+  const p=toBall(sx,sy);
+  const ball=()=>{for(const k of ['x','y']){const s=toScreen(ballPt[k]);if(Math.hypot(sx-s[0],sy-s[1])<26){return {set:v=>{ballPt[k]=v;}};}}return null;};
+  if(activeTab==='ball')return ball();
+  if(activeTab==='nest'){const s=toScreen(nestPt);if(Math.hypot(sx-s[0],sy-s[1])<26)return {set:v=>nestPt=v};return null;}
+  if(activeTab==='route'){for(let i=0;i<experts.length;i++){const s=toScreen(experts[i]);if(Math.hypot(sx-s[0],sy-s[1])<20)return {set:v=>experts[i]=v};}const s=toScreen(query);if(Math.hypot(sx-s[0],sy-s[1])<20)return {set:v=>query=v};return null;}
+  return null;
+}
+function drawDisk(){
+  ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='#333';ctx.lineWidth=2;ctx.beginPath();ctx.arc(CX(),CY(),R,0,7);ctx.stroke();
+  for(let r=R*0.5;r<R;r+=R*0.25){ctx.beginPath();ctx.arc(CX(),CY(),r,0,7);ctx.strokeStyle='rgba(255,0,255,0.15)';ctx.stroke();}
+}
 function frame(){
-  t+=0.016;
-  ctx.fillStyle='rgba(0,0,0,0.25)'; ctx.fillRect(0,0,W,H);
-  const cx=W/2, cy=H/2;
-  const base=Math.min(W,H)*0.42;
-  LEVELS.forEach((L,idx)=>{
-    const s=[rot.x+L.spin[0]*t*0.5+mx*0.0002, rot.y+L.spin[1]*t*0.5, rot.z+L.spin[2]*t*0.5, rot.w+L.spin[3]*t*0.5];
-    // build sphere points
-    const rings=14, per=16;
-    for(let i=0;i<rings;i++){
-      const phi=Math.PI*i/(rings-1);
-      for(let j=0;j<per;j++){
-        const th=2*Math.PI*j/per;
-        const x4=Math.sin(phi)*Math.cos(th)*L.r;
-        const y4=Math.sin(phi)*Math.sin(th)*L.r;
-        const z4=Math.cos(phi)*L.r;
-        const w4=0;
-        let p=so4([x4,y4,z4,w4], s[0],s[1],s[2],s[3]);
-        // hyperbolic warp (gyrovector-ish): radial stretch toward rim
-        if(L.hyper>0){
-          const rr=Math.sqrt(p[0]**2+p[1]**2+p[2]**2+p[3]**2)||1e-9;
-          const k=1+ L.hyper*(rr/(L.r+0.001));
-          p=p.map(v=>v*k);
-        }
-        let pr=project4(p);
-        // perspective 3D
-        const dist=2.6;
-        const sc=dist/(dist-pr[2]*0.5+2);
-        const X=cx+pr[0]*base*sc, Y=cy+pr[1]*base*sc - pr[2]*base*0.15*sc;
-        const size=1.2+1.6*sc;
-        ctx.globalAlpha=0.55+0.45*Math.abs(Math.cos(th+phi+t));
-        ctx.fillStyle=L.color;
-        ctx.beginPath(); ctx.arc(X,Y,size,0,7); ctx.fill();
-        ctx.globalAlpha=1;
-      }
+  ctx.fillStyle='rgba(0,0,0,0.3)';ctx.fillRect(0,0,W,H);
+  if(activeTab==='ball'){
+    drawDisk();
+    const c=1.0;
+    const sum=mobiusAdd(ballPt.x,ballPt.y,c);
+    for(const [p,col,lbl] of [[ballPt.x,'#00ffff','x'],[ballPt.y,'#ffff00','y'],[sum,'#ff00ff','x⊕y']]){
+      const s=toScreen(p);ctx.fillStyle=col;ctx.beginPath();ctx.arc(s[0],s[1],10,0,7);ctx.fill();
+      ctx.fillStyle='#fff';ctx.font='13px sans-serif';ctx.fillText(lbl,s[0]+12,s[1]-12);
     }
-    // connecting rings hyperbolic
-    ctx.strokeStyle=L.color; ctx.globalAlpha=0.25; ctx.lineWidth=1;
-    for(let j=0;j<per;j++){
-      const th=2*Math.PI*j/per;
-      ctx.beginPath();
-      for(let i=0;i<rings;i++){
-        const phi=Math.PI*i/(rings-1);
-        const x4=Math.sin(phi)*Math.cos(th)*L.r*1.02, y4=Math.sin(phi)*Math.sin(th)*L.r*1.02, z4=Math.cos(phi)*L.r*1.02, w4=0;
-        let p=so4([x4,y4,z4,w4], s[0],s[1],s[2],s[3]);
-        if(L.hyper>0){ const rr=Math.sqrt(p.reduce((a,v)=>a+v*v,0))||1e-9; const k=1+L.hyper*(rr/(L.r+0.001)); p=p.map(v=>v*k); }
-        let pr=project4(p);
-        const dist=2.6; const sc=dist/(dist-pr[2]*0.5+2);
-        const X=cx+pr[0]*base*sc, Y=cy+pr[1]*base*sc - pr[2]*base*0.15*sc;
-        i===0?ctx.moveTo(X,Y):ctx.lineTo(X,Y);
-      }
-      ctx.stroke();
-    }
-    ctx.globalAlpha=1;
-  });
-  requestAnimationFrame(frame);
+    const d=hyperbolicDistance(ballPt.x,ballPt.y,c);
+    document.getElementById('ro-ball').textContent='d_c(x,y)='+d.toFixed(3)+'  ‖x‖='+Math.hypot(...ballPt.x).toFixed(3)+' ‖y‖='+Math.hypot(...ballPt.y).toFixed(3);
+  } else if(activeTab==='nest'){
+    drawDisk();
+    const L=parseInt(document.getElementById('level').value,10);
+    document.getElementById('levelVal').textContent='L='+L;
+    const phi=(1+Math.sqrt(5))/2;
+    const rL=R*Math.pow(phi,-L); const rLc=Math.min(rL,R*0.97);
+    ctx.strokeStyle='#00ff88';ctx.beginPath();ctx.arc(CX(),CY(),rLc,0,7);ctx.stroke();
+    const scaled=nestedScale(nestPt,L);
+    const s=toScreen(scaled);ctx.fillStyle='#ff00ff';ctx.beginPath();ctx.arc(s[0],s[1],10,0,7);ctx.fill();
+    const s0=toScreen(nestPt);ctx.fillStyle='#ffff00';ctx.beginPath();ctx.arc(s0[0],s0[1],6,0,7);ctx.fill();
+    document.getElementById('ro-nest').textContent='r_L=r0·φ^-L='+rL.toFixed(0)+'px  scaled‖x‖='+Math.hypot(...scaled).toFixed(3);
+  } else if(activeTab==='gate'){
+    drawDisk();
+    const qL=unit([Math.cos(t*0.7),Math.sin(t*0.7)*0.5,Math.sin(t*0.5)*0.5,Math.sin(t*0.3)*0.5]);
+    const qR=unit([Math.cos(t*0.4),Math.sin(t*0.9)*0.4,Math.sin(t*0.2)*0.6,Math.sin(t*0.6)*0.3]);
+    const gx=parseFloat(document.getElementById('gx').value)||0.5;
+    const gy=parseFloat(document.getElementById('gy').value)||0.2;
+    const gz=parseFloat(document.getElementById('gz').value)||0.1;
+    const gw=parseFloat(document.getElementById('gw').value)||0.4;
+    gatePt[0]=gx;gatePt[1]=gy;gatePt[2]=gz;gatePt[3]=gw;
+    const rot=so4Rotate(qL,qR,gatePt);
+    const proj=[rot[0]*0.9,rot[1]*0.9];
+    const s=toScreen(proj);ctx.fillStyle='#00ffff';ctx.beginPath();ctx.arc(s[0],s[1],10,0,7);ctx.fill();
+    // faint rotation trail sphere: project w as size
+    const size=4+Math.abs(rot[3])*14;
+    ctx.strokeStyle='#ff00ff';ctx.beginPath();ctx.arc(s[0],s[1],size,0,7);ctx.stroke();
+    document.getElementById('ro-gate').textContent='rot=(x,y,z,w)=('+rot.map(v=>v.toFixed(2)).join(', ')+')';
+  } else if(activeTab==='route'){
+    drawDisk();
+    const c=1.0;
+    const scores=experts.map(p=>-hyperbolicDistance(query,p,c));
+    const mx=Math.max(...scores);const ex=scores.map(s=>Math.exp(s-mx));const Z=ex.reduce((a,b)=>a+b,0);const probs=ex.map(e=>e/Z);
+    experts.forEach((p,i)=>{
+      const s=toScreen(p);ctx.fillStyle=probs[i]>0.15?'#ff00ff':'#555';ctx.beginPath();ctx.arc(s[0],s[1],12,0,7);ctx.fill();
+      ctx.fillStyle='#fff';ctx.font='11px sans-serif';ctx.fillText('p'+(i+1),s[0]-8,s[1]+4);
+    });
+    const s=toScreen(query);ctx.fillStyle='#ffff00';ctx.beginPath();ctx.arc(s[0],s[1],10,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.fillText('Q',s[0]+10,s[1]-10);
+    const order=scores.map((s,i)=>[s,i]).sort((a,b)=>b[0]-a[0]);
+    document.getElementById('ro-route').textContent='top2: p'+(order[0][1]+1)+',p'+(order[1][1]+1)+'  softmax='+probs.map(p=>p.toFixed(2)).join(',');
+  }
 }
-frame();
+let t=0;
+requestAnimationFrame(function loop(){t+=0.016;frame();});
 </script>
 </body>
 </html>
