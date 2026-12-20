@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>~ WuBu ~ Nested Sphere AI Arch — Classroom Visualizer</title>
+<style>
+  body { margin:0; background:#000; color:#fff; font-family:"Comic Sans MS", cursive, sans-serif; overflow:hidden; }
+  #stage { position:fixed; inset:0; }
+  #labels {
+    position:fixed; left:16px; bottom:16px; font-size:14px; line-height:1.5;
+    background:rgba(0,0,0,0.6); padding:10px 14px; border:1px solid #ff00ff; border-radius:10px;
+    max-width:320px;
+  }
+  #labels h3 { margin:0 0 6px; color:#ff00ff; font-size:16px; }
+  #labels p { margin:2px 0; }
+  .lvl0 { color:#00ffff; } .lvl1 { color:#ffff00; } .lvl2 { color:#ff00ff; } .lvl3 { color:#00ff88; }
+  #title { position:fixed; top:16px; left:50%; transform:translateX(-50%); font-size:22px; color:#ff00ff; text-shadow:0 0 10px #ff00ff; }
+</style>
+</head>
+<body>
+<div id="title">~ WuBu ~ Nested Sphere AI Arch</div>
+<canvas id="stage"></canvas>
+<div id="labels">
+  <h3>The Nested Paradigm</h3>
+  <p class="lvl0">Level 0: Euclidean — flat, fast, local</p>
+  <p class="lvl1">↓ SO(4) rotation (wubu_so4)</p>
+  <p class="lvl1">Level 1: Hyperbolic — hierarchical, tree-like</p>
+  <p class="lvl2">↓ Mobius scalar 1/φ (wubu_nested_ball)</p>
+  <p class="lvl2">Level 2: Nested hyperbolic — deeper hierarchy</p>
+  <p class="lvl3">↓ SO(4) rotation</p>
+  <p class="lvl3">Level 3: Deeper nesting…</p>
+</div>
+<script>
+const canvas = document.getElementById('stage');
+const ctx = canvas.getContext('2d');
+let W, H; function resize(){ W=canvas.width=innerWidth; H=canvas.height=innerHeight; }
+resize(); addEventListener('resize', resize);
+const PHI = 1.6180339887;
+let rot = {x:0.3, y:0.5, z:0.2, w:0.4}, drag=null, mx=0, my=0;
+canvas.addEventListener('mousedown', e=>{drag={x:e.clientX,y:e.clientY};});
+addEventListener('mouseup', ()=>drag=null);
+addEventListener('mousemove', e=>{ if(drag){ rot.y+=(e.clientX-drag.x)*0.005; rot.x+=(e.clientY-drag.y)*0.005; drag={x:e.clientX,y:e.clientY}; }});
+// project 4D->3D via SO(4) rotation then perspective
+function so4(p, a, b, c, d){
+  // p = [x,y,z,w]
+  let [x,y,z,w]=p;
+  let ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b),cc=Math.cos(c),sc=Math.sin(c),cd=Math.cos(d),sd=Math.sin(d);
+  // rotate xy
+  let x1=ca*x-sa*y, y1=sa*x+ca*y;
+  // rotate zw
+  let z1=cc*z-sc*w, w1=sc*z+cc*w;
+  // rotate xz plane
+  let x2=cb*x1-sb*z1, z2=sb*x1+cb*z1;
+  // rotate yw plane
+  let y2=cd*y1-sd*w1, w2=sd*y1+cd*w1;
+  return [x2,y2,z2,w2];
+}
+function project4([x,y,z,w], d=3){
+  // perspective from 4D
+  const dist=4;
+  const scale = dist/(dist-w);
+  return [x*scale, y*scale, z*scale];
+}
+const LEVELS=[
+  {name:"Level 0 Euclidean", r:1.0, color:"#00ffff", spin:[0.01,0.007,0.005,0.003], hyper:0},
+  {name:"Level 1 Hyperbolic", r:1.0/PHI, color:"#ffff00", spin:[0.015,0.011,0.008,0.006], hyper:0.35},
+  {name:"Level 2 Nested Hyperbolic", r:1.0/(PHI*PHI), color:"#ff00ff", spin:[0.02,0.014,0.01,0.008], hyper:0.6},
+  {name:"Level 3 Deeper Nesting", r:1.0/(PHI*PHI*PHI), color:"#00ff88", spin:[0.025,0.018,0.013,0.01], hyper:0.8},
+];
+let t=0;
+function frame(){
+  t+=0.016;
+  ctx.fillStyle='rgba(0,0,0,0.25)'; ctx.fillRect(0,0,W,H);
+  const cx=W/2, cy=H/2;
+  const base=Math.min(W,H)*0.42;
+  LEVELS.forEach((L,idx)=>{
+    const s=[rot.x+L.spin[0]*t*0.5+mx*0.0002, rot.y+L.spin[1]*t*0.5, rot.z+L.spin[2]*t*0.5, rot.w+L.spin[3]*t*0.5];
+    // build sphere points
+    const rings=14, per=16;
+    for(let i=0;i<rings;i++){
+      const phi=Math.PI*i/(rings-1);
+      for(let j=0;j<per;j++){
+        const th=2*Math.PI*j/per;
+        const x4=Math.sin(phi)*Math.cos(th)*L.r;
+        const y4=Math.sin(phi)*Math.sin(th)*L.r;
+        const z4=Math.cos(phi)*L.r;
+        const w4=0;
+        let p=so4([x4,y4,z4,w4], s[0],s[1],s[2],s[3]);
+        // hyperbolic warp (gyrovector-ish): radial stretch toward rim
+        if(L.hyper>0){
+          const rr=Math.sqrt(p[0]**2+p[1]**2+p[2]**2+p[3]**2)||1e-9;
+          const k=1+ L.hyper*(rr/(L.r+0.001));
+          p=p.map(v=>v*k);
+        }
+        let pr=project4(p);
+        // perspective 3D
+        const dist=2.6;
+        const sc=dist/(dist-pr[2]*0.5+2);
+        const X=cx+pr[0]*base*sc, Y=cy+pr[1]*base*sc - pr[2]*base*0.15*sc;
+        const size=1.2+1.6*sc;
+        ctx.globalAlpha=0.55+0.45*Math.abs(Math.cos(th+phi+t));
+        ctx.fillStyle=L.color;
+        ctx.beginPath(); ctx.arc(X,Y,size,0,7); ctx.fill();
+        ctx.globalAlpha=1;
+      }
+    }
+    // connecting rings hyperbolic
+    ctx.strokeStyle=L.color; ctx.globalAlpha=0.25; ctx.lineWidth=1;
+    for(let j=0;j<per;j++){
+      const th=2*Math.PI*j/per;
+      ctx.beginPath();
+      for(let i=0;i<rings;i++){
+        const phi=Math.PI*i/(rings-1);
+        const x4=Math.sin(phi)*Math.cos(th)*L.r*1.02, y4=Math.sin(phi)*Math.sin(th)*L.r*1.02, z4=Math.cos(phi)*L.r*1.02, w4=0;
+        let p=so4([x4,y4,z4,w4], s[0],s[1],s[2],s[3]);
+        if(L.hyper>0){ const rr=Math.sqrt(p.reduce((a,v)=>a+v*v,0))||1e-9; const k=1+L.hyper*(rr/(L.r+0.001)); p=p.map(v=>v*k); }
+        let pr=project4(p);
+        const dist=2.6; const sc=dist/(dist-pr[2]*0.5+2);
+        const X=cx+pr[0]*base*sc, Y=cy+pr[1]*base*sc - pr[2]*base*0.15*sc;
+        i===0?ctx.moveTo(X,Y):ctx.lineTo(X,Y);
+      }
+      ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+  });
+  requestAnimationFrame(frame);
+}
+frame();
+</script>
+</body>
+</html>

@@ -16,18 +16,6 @@
             background-color: #000;
             overflow-x: hidden;
         }
-        #video-background {
-            position: fixed;
-            right: 0;
-            bottom: 0;
-            min-width: 100%;
-            min-height: 100%;
-            width: auto;
-            height: auto;
-            z-index: -1000;
-            background: url('https://img.youtube.com/vi/geAlLtiUAxY/maxresdefault.jpg') no-repeat center center;
-            background-size: cover;
-        }
         .content {
             position: relative;
             z-index: 1;
@@ -417,7 +405,7 @@
              /* Example: might add more specific styles here if JS wasn't directly setting animation */
         }
 
-        #playButton, #soundButton {
+        #playButton {
             font-size: 16px;
             padding: 10px 20px;
             background-color: #ffff00;
@@ -428,7 +416,7 @@
             transition: all 0.3s ease;
             margin: 10px;
         }
-        #playButton:hover, #soundButton:hover {
+        #playButton:hover {
             background-color: #00ffff;
             transform: scale(1.1);
         }
@@ -569,7 +557,7 @@
                 height: 60px; /* Further reduced */
                 font-size: 1.5rem; /* Adjust if text is on cube faces */
             }
-            #playButton, #soundButton, #duckClickerGame button, .buy-generator, .buy-upgrade, #saveLoadControls button, #rebirthButton, #returnToNormalPlaneButton, #ascendToHeavenButton {
+            #playButton, #duckClickerGame button, .buy-generator, .buy-upgrade, #saveLoadControls button, #rebirthButton, #returnToNormalPlaneButton, #ascendToHeavenButton {
                 font-size: 13px !important; /* Reduced font size */
                 padding: 8px 12px !important; /* Reduced padding */
                 margin: 5px !important; /* Adjust margins for tighter spacing */
@@ -660,7 +648,7 @@
                 height: 50px;
                 font-size: 1.2rem;
             }
-            #playButton, #soundButton, #duckClickerGame button, .buy-generator, .buy-upgrade, #saveLoadControls button, #rebirthButton, #returnToNormalPlaneButton, #ascendToHeavenButton {
+            #playButton, #duckClickerGame button, .buy-generator, .buy-upgrade, #saveLoadControls button, #rebirthButton, #returnToNormalPlaneButton, #ascendToHeavenButton {
                 font-size: 11px !important;
                 padding: 6px 10px !important;
                 margin: 3px !important;
@@ -708,7 +696,6 @@
     </style>
 </head>
 <body>
-    <div id="video-background"></div>
     <div class="content">
         <h1 class="glitter-text">~ WuBu ~ WaefreBeorn's Duck Emporium</h1>
         <a href="https://beaec8-2.myshopify.com/" class="merch-link" target="_blank">🦆 BUY MANGAMER MERCH 🦆</a>
@@ -720,7 +707,6 @@
                 <button class="tab-link" onclick="openGameTab(event, 'memeCavernTab')">Meme Cavern</button>
             <button class="tab-link" onclick="openGameTab(event, 'duckedexTab')">Duckedex</button>
             <button class="tab-link" onclick="openGameTab(event, 'hatcheryTab')">Hatchery</button>
-               <button id="soundButton">Video Sound: OFF</button> <!-- Moved button -->
             </div>
 
             <!-- Tab Content will be populated by moving existing game sections here -->
@@ -895,9 +881,9 @@
             </div>
 
             <div id="wubuSphereVisualizer">
-                <h3 style="font-size: 22px; color: #ff00ff; margin-bottom: 10px;">Wubu Sphere Visualizer</h3>
-                <p style="margin-bottom:10px;"><a href="https://wubu-sphere-visual.replit.app/" target="_blank" style="color: #ffff00;">Link to Wubu Sphere</a></p>
-                <iframe src="https://wubu-sphere-visual.replit.app/" frameborder="0"></iframe>
+                <h3 style="font-size: 22px; color: #ff00ff; margin-bottom: 10px;">~ WuBu ~ Nested Sphere AI Arch</h3>
+                <p style="margin-bottom:10px; color:#00ff88;">The wubumath nested-sphere arch, live in your classroom: Level 0 Euclidean → SO(4) rotation → Level 1 Hyperbolic → Mobius scalar 1/φ → deeper nesting.</p>
+                <iframe src="sphere_visualizer.html" frameborder="0" style="width:100%; height:60vh; border:1px solid #ff00ff; border-radius:10px;"></iframe>
             </div>
         </div>
 
