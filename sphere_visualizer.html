@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>~ WuBu ~ Nested Sphere AI Arch — Classroom Visualizer</title>
 <style>
-  body { margin:0; background:#000; color:#fff; font-family:"Comic Sans MS", cursive, sans-serif; overflow:hidden; }
+  body { margin:0; background:#000; color:#fff; font-family:"Comic Sans MS", "Segoe UI", Tahoma, Arial, sans-serif; overflow:hidden; }
   #stage { position:fixed; inset:0; }
   #labels {
     position:fixed; left:16px; bottom:16px; font-size:14px; line-height:1.5;
@@ -13,9 +13,10 @@
     max-width:320px;
   }
   #labels h3 { margin:0 0 6px; color:#ff00ff; font-size:16px; }
-  #labels p { margin:2px 0; }
+  #labels p { margin:2px 0; font-size:15px; }
   .lvl0 { color:#00ffff; } .lvl1 { color:#ffff00; } .lvl2 { color:#ff00ff; } .lvl3 { color:#00ff88; }
   #title { position:fixed; top:16px; left:50%; transform:translateX(-50%); font-size:22px; color:#ff00ff; text-shadow:0 0 10px #ff00ff; }
+  @media (max-width:480px){ #labels{ left:8px; bottom:8px; max-width:80vw; font-size:13px; } #labels p{ font-size:13px; } #title{ font-size:16px; } }
 </style>
 </head>
 <body>
